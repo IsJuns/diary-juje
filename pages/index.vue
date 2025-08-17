@@ -79,7 +79,31 @@
     <!-- Analysis Result -->
     <Transition name="fade" appear>
       <div v-if="analysisResult && !analysisResult.error" class="mood-card">
-        <h3 class="text-xl font-semibold text-gray-900 mb-6">Hasil Analisis Mood</h3>
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-semibold text-gray-900">Hasil Analisis Mood</h3>
+          
+          <!-- Save to History Button -->
+          <button
+            v-if="!analysisResult.saved"
+            @click="saveToHistory"
+            :disabled="isSaving"
+            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-all duration-300 flex items-center space-x-2"
+          >
+            <svg v-if="isSaving" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>{{ isSaving ? '💾 Menyimpan...' : '💾 Simpan ke History' }}</span>
+          </button>
+          
+          <!-- Saved Indicator -->
+          <div v-else class="flex items-center space-x-2 text-green-600">
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="font-medium">✅ Tersimpan di History</span>
+          </div>
+        </div>
         
         <div class="grid md:grid-cols-2 gap-6">
           <!-- Main Result -->
@@ -143,6 +167,47 @@
             </span>
           </div>
         </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
+          <NuxtLink 
+            to="/history" 
+            class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-all duration-300 text-center"
+          >
+            📝 Lihat History Diary
+          </NuxtLink>
+          
+          <button
+            @click="resetForm"
+            class="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-lg transition-all duration-300"
+          >
+            ✨ Analisis Baru
+          </button>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Success Save Notification -->
+    <Transition name="notification">
+      <div v-if="showSaveNotification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center space-x-2">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+          </svg>
+          <span>Berhasil disimpan ke history!</span>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Error Save Notification -->
+    <Transition name="notification">
+      <div v-if="showErrorNotification" class="fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+        <div class="flex items-center space-x-2">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+          </svg>
+          <span>Gagal menyimpan: {{ saveError }}</span>
+        </div>
       </div>
     </Transition>
 
@@ -173,6 +238,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useNaiveBayes } from '~/composables/useNaiveBayes'
+import { useFirestore } from '~/composables/useFirestore'
 import CalculationDetails from '~/components/CalculationDetails.vue'
 
 // SEO
@@ -185,6 +251,7 @@ useHead({
 
 // Composables
 const { classifyTextWithDetails, getMoodSuggestion, validateInput } = useNaiveBayes()
+const { saveMoodAnalysis } = useFirestore()
 
 // State
 const diaryText = ref('')
@@ -192,6 +259,10 @@ const isAnalyzing = ref(false)
 const analysisResult = ref(null)
 const inputValidation = ref(null)
 const showCalculationDetails = ref(false)
+const isSaving = ref(false)
+const showSaveNotification = ref(false)
+const showErrorNotification = ref(false)
+const saveError = ref('')
 
 // Watch input untuk validasi real-time
 watch(diaryText, (newText) => {
@@ -223,7 +294,8 @@ const analyzeMood = async () => {
       analysisResult.value = {
         ...result,
         suggestion,
-        text: diaryText.value
+        text: diaryText.value,
+        saved: false // Flag untuk menandai apakah sudah disimpan
       }
     }
     
@@ -236,6 +308,63 @@ const analyzeMood = async () => {
   } finally {
     isAnalyzing.value = false
   }
+}
+
+// Save analysis result to Firebase
+const saveToHistory = async () => {
+  if (!analysisResult.value || analysisResult.value.error || isSaving.value) return
+  
+  isSaving.value = true
+  saveError.value = ''
+  
+  try {
+    const dataToSave = {
+      text: analysisResult.value.text,
+      mood: analysisResult.value.mood,
+      confidence: analysisResult.value.confidence,
+      probabilities: analysisResult.value.probabilities,
+      tokens: analysisResult.value.tokens,
+      suggestions: analysisResult.value.suggestion
+    }
+    
+    const result = await saveMoodAnalysis(dataToSave)
+    
+    if (result.success) {
+      // Mark as saved
+      analysisResult.value.saved = true
+      analysisResult.value.savedId = result.id
+      
+      // Show success notification
+      showSaveNotification.value = true
+      setTimeout(() => {
+        showSaveNotification.value = false
+      }, 3000)
+      
+    } else {
+      throw new Error(result.error || 'Gagal menyimpan data')
+    }
+    
+  } catch (error) {
+    console.error('Error saving to history:', error)
+    saveError.value = error.message || 'Terjadi kesalahan saat menyimpan'
+    
+    // Show error notification
+    showErrorNotification.value = true
+    setTimeout(() => {
+      showErrorNotification.value = false
+    }, 4000)
+    
+  } finally {
+    isSaving.value = false
+  }
+}
+
+// Reset form for new analysis
+const resetForm = () => {
+  diaryText.value = ''
+  analysisResult.value = null
+  inputValidation.value = null
+  showCalculationDetails.value = false
 }
 
 // Helper methods
@@ -281,6 +410,21 @@ const getMoodProgressClass = (mood) => {
   transition: opacity 0.5s ease;
 }
 .fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+.notification-enter-active {
+  transition: all 0.3s ease-out;
+}
+.notification-leave-active {
+  transition: all 0.3s ease-in;
+}
+.notification-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.notification-leave-to {
+  transform: translateX(100%);
   opacity: 0;
 }
 </style>

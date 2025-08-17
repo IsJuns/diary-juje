@@ -92,6 +92,8 @@ export const useNaiveBayes = () => {
 
     sedih: [
       "sedih sekali",
+      "takut",
+      "takut sekali",
       "kecewa dengan hasil",
       "menangis terus",
       "galau banget",
@@ -421,23 +423,25 @@ export const useNaiveBayes = () => {
   };
 
   // Build model dengan smoothing yang tepat
-  const buildModelWithDetails = () => {
+  const buildModel = () => {
     const vocabulary = new Set();
     const classWordCounts = {};
-    const classTotalWords = {};
+    const classTotalCounts = {}; // Untuk kompatibilitas dengan komponen
     const classPriors = {};
+    const classDocCounts = {}; // Jumlah dokumen per class
 
     let totalDocuments = 0;
 
     // Hitung total dokumen
     Object.keys(trainingData).forEach((className) => {
       totalDocuments += trainingData[className].length;
+      classDocCounts[className] = trainingData[className].length;
     });
 
     // Process setiap class
     Object.keys(trainingData).forEach((className) => {
       classWordCounts[className] = {};
-      classTotalWords[className] = 0;
+      classTotalCounts[className] = 0;
 
       // Prior probability
       classPriors[className] = trainingData[className].length / totalDocuments;
@@ -450,7 +454,7 @@ export const useNaiveBayes = () => {
           vocabulary.add(token);
           classWordCounts[className][token] =
             (classWordCounts[className][token] || 0) + 1;
-          classTotalWords[className]++;
+          classTotalCounts[className]++;
         });
       });
     });
@@ -458,9 +462,11 @@ export const useNaiveBayes = () => {
     return {
       vocabulary: Array.from(vocabulary),
       classWordCounts,
-      classTotalWords,
+      classTotalCounts, // Nama yang diharapkan komponen
       classPriors,
+      classDocCounts, // Tambahan untuk komponen
       vocabularySize: vocabulary.size,
+      totalDocuments, // Tambahan untuk komponen
     };
   };
 
@@ -473,10 +479,15 @@ export const useNaiveBayes = () => {
         message: validation.reason,
         mood: null,
         confidence: 0,
+        probabilities: {},
+        calculations: {},
+        model: null,
+        tokens: [],
+        rawScores: {},
       };
     }
 
-    const model = buildModelWithDetails();
+    const model = buildModel();
     const tokens = preprocessText(text);
 
     if (tokens.length === 0) {
@@ -485,29 +496,34 @@ export const useNaiveBayes = () => {
         message: "Tidak ada kata yang dapat dianalisis setelah preprocessing",
         mood: null,
         confidence: 0,
+        probabilities: {},
+        calculations: {},
+        model: model,
+        tokens: [],
+        rawScores: {},
       };
     }
 
     const scores = {};
-    const details = {};
+    const calculations = {};
 
     // Hitung score untuk setiap class
     Object.keys(trainingData).forEach((className) => {
       let logScore = Math.log(model.classPriors[className]);
-      const tokenDetails = [];
+      const tokenCalculations = [];
 
       tokens.forEach((token) => {
         const wordCount = model.classWordCounts[className][token] || 0;
         // Laplace smoothing dengan alpha = 1
         const probability =
           (wordCount + 1) /
-          (model.classTotalWords[className] + model.vocabularySize);
+          (model.classTotalCounts[className] + model.vocabularySize);
         const logProb = Math.log(probability);
 
         logScore += logProb;
 
-        tokenDetails.push({
-          word: token,
+        tokenCalculations.push({
+          token: token,
           count: wordCount,
           probability: probability,
           logProbability: logProb,
@@ -515,11 +531,11 @@ export const useNaiveBayes = () => {
       });
 
       scores[className] = logScore;
-      details[className] = {
+      calculations[className] = {
         prior: model.classPriors[className],
         logPrior: Math.log(model.classPriors[className]),
-        tokens: tokenDetails,
-        finalScore: logScore,
+        tokens: tokenCalculations,
+        totalLogProbability: logScore,
       };
     });
 
@@ -550,8 +566,8 @@ export const useNaiveBayes = () => {
       mood: predictedClass,
       confidence: confidence,
       probabilities: probabilities,
+      calculations: calculations,
       model: model,
-      details: details,
       tokens: tokens,
       rawScores: scores,
     };
@@ -607,7 +623,7 @@ export const useNaiveBayes = () => {
     getMoodSuggestion,
     preprocessText,
     validateInput,
-    buildModelWithDetails,
+    buildModel,
     trainingData,
     debugClassification,
   };
