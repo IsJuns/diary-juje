@@ -156,8 +156,8 @@ const filteredHistory = computed(() => {
 
   // Sort
   filtered.sort((a, b) => {
-    const dateA = a.timestamp?.toDate() || new Date(0)
-    const dateB = b.timestamp?.toDate() || new Date(0)
+    const dateA = a.timestamp || new Date(0)
+    const dateB = b.timestamp || new Date(0)
     
     return sortOrder.value === 'newest' 
       ? dateB.getTime() - dateA.getTime()
@@ -202,7 +202,7 @@ const loadMoodHistory = async () => {
 const formatDate = (timestamp) => {
   if (!timestamp) return 'Tanggal tidak diketahui'
   
-  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp)
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp)
   const now = new Date()
   const diffTime = now.getTime() - date.getTime()
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
