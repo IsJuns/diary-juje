@@ -27,6 +27,11 @@
         <div class="text-lg font-semibold text-red-600">{{ trainingData.marah.length }}</div>
         <div class="text-sm text-gray-600">Marah</div>
       </div>
+      <div class="mood-card text-center">
+        <div class="text-2xl">😫</div>
+        <div class="text-lg font-semibold text-yellow-600">{{ trainingData.stress.length }}</div>
+        <div class="text-sm text-gray-600">Stress</div>
+        </div>
     </div>
 
     <!-- Dataset Display -->
@@ -163,7 +168,8 @@ const getMoodEmoji = (mood) => {
   const emojis = {
     bahagia: '😊',
     sedih: '😢',
-    marah: '😠'
+    marah: '😠',
+    stress: '😫'
   }
   return emojis[mood] || '😐'
 }
@@ -172,7 +178,8 @@ const getMoodText = (mood) => {
   const texts = {
     bahagia: 'Bahagia',
     sedih: 'Sedih',
-    marah: 'Marah'
+    marah: 'Marah',
+    stress: 'Stres'
   }
   return texts[mood] || 'Netral'
 }
@@ -181,7 +188,8 @@ const getMoodBgClass = (mood) => {
   const classes = {
     bahagia: 'bg-green-50 border-green-200',
     sedih: 'bg-purple-50 border-purple-200',
-    marah: 'bg-red-50 border-red-200'
+    marah: 'bg-red-50 border-red-200',
+    stress: 'bg-yellow-50 border-yellow-200'
   }
   return classes[mood] || 'bg-gray-50'
 }

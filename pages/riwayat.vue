@@ -27,6 +27,11 @@
         <div class="text-lg font-semibold text-marah-600">{{ moodStats.marah }}</div>
         <div class="text-sm text-gray-600">Marah</div>
       </div>
+      <div class="mood-card text-center">
+        <div class="text-2xl">😫</div>
+        <div class="text-lg font-semibold text-stress-600">{{ moodStats.stress }}</div>
+        <div class="text-sm text-gray-600">Stres</div>
+      </div>
     </div>
 
     <!-- Filter -->
@@ -42,6 +47,7 @@
             <option value="bahagia">😊 Bahagia</option>
             <option value="sedih">😢 Sedih</option>
             <option value="marah">😠 Marah</option>
+            <option value="stress">😫 Stres</option>
           </select>
         </div>
         <div>
@@ -234,7 +240,8 @@ const getMoodEmoji = (mood) => {
   const emojis = {
     bahagia: '😊',
     sedih: '😢',
-    marah: '😠'
+    marah: '😠',
+    stress: '😫'
   }
   return emojis[mood] || '😐'
 }
@@ -243,7 +250,8 @@ const getMoodText = (mood) => {
   const texts = {
     bahagia: 'Bahagia',
     sedih: 'Sedih',
-    marah: 'Marah'
+    marah: 'Marah',
+    stress: 'Stres'
   }
   return texts[mood] || 'Netral'
 }

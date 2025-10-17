@@ -372,7 +372,8 @@ const getMoodEmoji = (mood) => {
   const emojis = {
     bahagia: '😊',
     sedih: '😢',
-    marah: '😠'
+    marah: '😠',
+    stress: '😫'
   }
   return emojis[mood] || '😐'
 }
@@ -381,7 +382,8 @@ const getMoodText = (mood) => {
   const texts = {
     bahagia: 'Bahagia',
     sedih: 'Sedih',
-    marah: 'Marah'
+    marah: 'Marah',
+    stress: 'Stres'
   }
   return texts[mood] || 'Netral'
 }
@@ -390,7 +392,8 @@ const getMoodBgClass = (mood) => {
   const classes = {
     bahagia: 'bg-green-100 border-green-200 border',
     sedih: 'bg-purple-100 border-purple-200 border',
-    marah: 'bg-red-100 border-red-200 border'
+    marah: 'bg-red-100 border-red-200 border',
+    stress: 'bg-yellow-100 border-yellow-200 border'
   }
   return classes[mood] || 'bg-gray-100'
 }
@@ -399,7 +402,8 @@ const getMoodProgressClass = (mood) => {
   const classes = {
     bahagia: 'bg-green-500',
     sedih: 'bg-purple-500',
-    marah: 'bg-red-500'
+    marah: 'bg-red-500',
+    stress: 'bg-yellow-500'
   }
   return classes[mood] || 'bg-gray-500'
 }

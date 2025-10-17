@@ -27,7 +27,7 @@
             Mood Diary Analysis adalah aplikasi web yang menggunakan teknologi Machine Learning dengan algoritma Naive Bayes untuk menganalisis mood atau suasana hati dari teks yang Anda tulis.
           </p>
           <p class="text-gray-600 leading-relaxed">
-            Aplikasi ini dapat mengidentifikasi tiga kategori mood utama: <span class="font-semibold text-green-600">Bahagia</span>, <span class="font-semibold text-blue-600">Sedih</span>, dan <span class="font-semibold text-red-600">Marah</span> berdasarkan kata-kata yang Anda gunakan.
+            Aplikasi ini dapat mengidentifikasi empat kategori mood utama: <span class="font-semibold text-green-600">Bahagia</span>, <span class="font-semibold text-blue-600">Sedih</span>, <span class="font-semibold text-red-600">Marah</span>, <span class="font-semibold text-yellow-600">Stres</span> berdasarkan kata-kata yang Anda gunakan,
           </p>
         </div>
 

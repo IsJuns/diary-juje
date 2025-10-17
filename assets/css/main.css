@@ -29,5 +29,6 @@
   
   .mood-marah {
     @apply bg-red-500 text-gray-800;
+    
   }
 }
