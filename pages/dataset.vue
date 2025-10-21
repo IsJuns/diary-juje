@@ -113,6 +113,10 @@
 import { computed } from 'vue'
 import { useNaiveBayes } from '~/composables/useNaiveBayes'
 
+definePageMeta({
+  middleware: 'auth'
+})
+
 // SEO
 useHead({
   title: 'Dataset Training - Enhanced Mood Diary',
